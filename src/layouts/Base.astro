@@ -1,0 +1,60 @@
+---
+import type { Lang } from '../lib/posts';
+import { otherLang } from '../lib/posts';
+import '../styles/global.css';
+interface Props { lang: Lang; title?: string; description?: string; alternate?: string; }
+const { lang, title = 'Engineering Notes', description = lang === 'ko' ? '소프트웨어 개발, AI, 문제 해결 과정에 대한 기록.' : 'Notes on software engineering, AI, and problem solving.', alternate } = Astro.props;
+const pageTitle = title === 'Engineering Notes' ? title + ' — Jiseo Yoon' : title + ' | Engineering Notes';
+const canonical = new URL(Astro.url.pathname === '/' ? '/ko/' : Astro.url.pathname, Astro.site);
+const altLang = otherLang(lang);
+const altUrl = alternate ? new URL(alternate, Astro.site) : undefined;
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{pageTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="alternate" hreflang={lang} href={canonical} />
+  {altUrl && <link rel="alternate" hreflang={altLang} href={altUrl} />}
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={pageTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="twitter:card" content="summary" />
+  <script is:inline>
+    try { const t = localStorage.getItem('blog-theme'); document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch {}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">{lang === 'ko' ? '본문으로 이동' : 'Skip to content'}</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href={`/${lang}/`}><span class="mark">g.</span><span>Engineering Notes</span></a>
+      <nav aria-label={lang === 'ko' ? '주 메뉴' : 'Main navigation'}>
+        <a href="https://github.com/g-seo" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/g-seo/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        {alternate && <a class="language" href={alternate} hreflang={altLang} lang={altLang}>{altLang === 'ko' ? '한국어' : 'EN'}</a>}
+        <button id="theme" class="theme" type="button" aria-label={lang === 'ko' ? '테마 변경' : 'Toggle theme'}><span aria-hidden="true" id="theme-icon">◐</span></button>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="container"><slot /></main>
+  <footer><div class="footer-inner"><span>© {new Date().getFullYear()} Jiseo Yoon</span><a href="https://github.com/g-seo/g-seo.github.io">Source on GitHub ↗</a></div></footer>
+  <script is:inline>
+    const themeButton = document.getElementById('theme');
+    const themeIcon = document.getElementById('theme-icon');
+    function syncTheme() { themeIcon.textContent = document.documentElement.dataset.theme === 'dark' ? '☀' : '☾'; themeButton.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark')); }
+    syncTheme();
+    themeButton.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('blog-theme', next); } catch {}
+      syncTheme();
+    });
+  </script>
+</body>
+</html>
