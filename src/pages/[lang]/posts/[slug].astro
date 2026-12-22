@@ -10,18 +10,16 @@ const share = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURI
 ---
 <Base lang={lang} title={post.title} description={post.description} alternate={translation ? postUrl(translation) : undefined}>
   <article class="article">
-    <a class="back" href={`/${lang}/`}>← {ko?'전체 글':'All posts'}</a>
+    <a class="back" href={`/${lang}/`}>{ko?'전체 글':'All posts'}</a>
     <header class="article-head">
       <div class="meta"><span class="category">{post.category}</span><time datetime={post.date}>{formatDate(post.date,lang)}</time></div>
       <h1>{post.title}</h1>
-      <p class="summary">{post.description}</p>
       <div class="tags">{post.tags?.map(tag=><span class="tag">#{tag}</span>)}</div>
-      {!translation && <p class="untranslated">{ko?'영문 번역본은 아직 없습니다.':'A Korean translation is not yet available.'}</p>}
     </header>
     <div class="prose"><Content /></div>
     <div class="article-end">
-      <a href={share} target="_blank" rel="noopener noreferrer">{ko?'LinkedIn에 공유':'Share on LinkedIn'} ↗</a>
-      <a href={`https://github.com/g-seo/g-seo.github.io/blob/main/src/posts/${lang}/${post.slug}.md`} target="_blank" rel="noopener noreferrer">{ko?'GitHub 원본 보기':'View Markdown on GitHub'} ↗</a>
+      <a href={share} target="_blank" rel="noopener noreferrer">{ko?'LinkedIn에 공유':'Share on LinkedIn'}</a>
+      <a href={`https://github.com/g-seo/g-seo.github.io/blob/main/src/posts/${lang}/${post.slug}.md`} target="_blank" rel="noopener noreferrer">{ko?'GitHub 원본 보기':'View Markdown on GitHub'}</a>
     </div>
   </article>
 </Base>

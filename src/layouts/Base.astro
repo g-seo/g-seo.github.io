@@ -3,8 +3,8 @@ import type { Lang } from '../lib/posts';
 import { otherLang } from '../lib/posts';
 import '../styles/global.css';
 interface Props { lang: Lang; title?: string; description?: string; alternate?: string; }
-const { lang, title = 'Engineering Notes', description = lang === 'ko' ? '소프트웨어 개발, AI, 문제 해결 과정에 대한 기록.' : 'Notes on software engineering, AI, and problem solving.', alternate } = Astro.props;
-const pageTitle = title === 'Engineering Notes' ? title + ' — Jiseo Yoon' : title + ' | Engineering Notes';
+const { lang, title = 'Jiseo Notes', description = 'Jiseo Notes', alternate } = Astro.props;
+const pageTitle = title === 'Jiseo Notes' ? title : title + ' | Jiseo Notes';
 const canonical = new URL(Astro.url.pathname === '/' ? '/ko/' : Astro.url.pathname, Astro.site);
 const altLang = otherLang(lang);
 const altUrl = alternate ? new URL(alternate, Astro.site) : undefined;
@@ -32,22 +32,22 @@ const altUrl = alternate ? new URL(alternate, Astro.site) : undefined;
 <body>
   <a class="skip" href="#main">{lang === 'ko' ? '본문으로 이동' : 'Skip to content'}</a>
   <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href={`/${lang}/`}><span class="mark">g.</span><span>Engineering Notes</span></a>
-      <nav aria-label={lang === 'ko' ? '주 메뉴' : 'Main navigation'}>
-        <a href="https://github.com/g-seo" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://www.linkedin.com/in/g-seo/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        {alternate && <a class="language" href={alternate} hreflang={altLang} lang={altLang}>{altLang === 'ko' ? '한국어' : 'EN'}</a>}
-        <button id="theme" class="theme" type="button" aria-label={lang === 'ko' ? '테마 변경' : 'Toggle theme'}><span aria-hidden="true" id="theme-icon">◐</span></button>
-      </nav>
-    </div>
+    <a class="brand" href={`/${lang}/`}>Jiseo Notes</a>
+    <nav aria-label={lang === 'ko' ? '주 메뉴' : 'Main navigation'}>
+      <a href="https://github.com/g-seo" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://www.linkedin.com/in/g-seo/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      {alternate && <a href={alternate} hreflang={altLang} lang={altLang}>{altLang === 'ko' ? '한국어' : 'EN'}</a>}
+      <button id="theme" type="button" aria-label={lang === 'ko' ? '테마 변경' : 'Toggle theme'}>Dark</button>
+    </nav>
   </header>
   <main id="main" class="container"><slot /></main>
-  <footer><div class="footer-inner"><span>© {new Date().getFullYear()} Jiseo Yoon</span><a href="https://github.com/g-seo/g-seo.github.io">Source on GitHub ↗</a></div></footer>
   <script is:inline>
     const themeButton = document.getElementById('theme');
-    const themeIcon = document.getElementById('theme-icon');
-    function syncTheme() { themeIcon.textContent = document.documentElement.dataset.theme === 'dark' ? '☀' : '☾'; themeButton.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark')); }
+    function syncTheme() {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      themeButton.textContent = dark ? 'Light' : 'Dark';
+      themeButton.setAttribute('aria-pressed', String(dark));
+    }
     syncTheme();
     themeButton.addEventListener('click', () => {
       const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';

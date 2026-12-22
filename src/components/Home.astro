@@ -8,31 +8,26 @@ const categories = [...new Set(entries.map(p=>p.category))];
 const tags = [...new Set(entries.flatMap(p=>p.tags || []))].sort();
 ---
 <Base lang={lang} alternate={`/${otherLang(lang)}/`}>
-  <section class="hero">
-    <p class="eyebrow">JISEO YOON / 지서</p>
-    <h1>Engineering<br class="mobile-break" /> Notes<span class="accent">.</span></h1>
-    <p>{ko ? 'AI와 소프트웨어 개발을 공부하며 마주한 문제, 해결 과정, 그리고 배운 것들을 기록합니다.' : 'A collection of problems, decisions, and lessons from learning AI and building software.'}</p>
-  </section>
-  <section aria-labelledby="posts-heading" class="archive">
-    <div class="section-head"><h2 id="posts-heading">{ko ? '기록' : 'Writing'}</h2><span class="count">{entries.length} {ko ? '개의 글' : entries.length===1 ? 'post' : 'posts'}</span></div>
-    <div class="filters">
-      <input id="search" type="search" placeholder={ko ? '글 검색...' : 'Search posts...'} aria-label={ko ? '글 검색' : 'Search posts'} />
-      <select id="category" aria-label={ko ? '카테고리' : 'Category'}><option value="">{ko ? '모든 카테고리' : 'All categories'}</option>{categories.map(x=><option value={x}>{x}</option>)}</select>
-      <select id="tag" aria-label={ko ? '태그' : 'Tag'}><option value="">{ko ? '모든 태그' : 'All tags'}</option>{tags.map(x=><option value={x}>{x}</option>)}</select>
-    </div>
+  <section class="archive" aria-label={ko ? '글 목록' : 'Posts'}>
+    {entries.length > 0 && <div class="filters">
+      <input id="search" type="search" placeholder={ko ? '검색' : 'Search'} aria-label={ko ? '글 검색' : 'Search posts'} />
+      <select id="category" aria-label={ko ? '카테고리' : 'Category'}><option value="">{ko ? '카테고리 전체' : 'All categories'}</option>{categories.map(x=><option value={x}>{x}</option>)}</select>
+      <select id="tag" aria-label={ko ? '태그' : 'Tag'}><option value="">{ko ? '태그 전체' : 'All tags'}</option>{tags.map(x=><option value={x}>{x}</option>)}</select>
+    </div>}
     <div id="posts">
       {entries.map(post=><article class="post-row" data-post data-category={post.category} data-tags={JSON.stringify(post.tags || [])} data-search={`${post.title} ${post.description} ${post.category} ${(post.tags||[]).join(' ')}`.toLowerCase()}>
         <time datetime={post.date}>{formatDate(post.date,lang)}</time>
-        <div class="post-info"><span class="category">{post.category}</span><h3><a href={postUrl(post)}>{post.title}</a></h3><p>{post.description}</p><div class="tags">{(post.tags || []).map(tag=><button type="button" class="tag" data-tag={tag}>#{tag}</button>)}</div></div>
-        <a class="post-arrow" href={postUrl(post)} aria-label={post.title}>↗</a>
+        <div class="post-info"><h2><a href={postUrl(post)}>{post.title}</a></h2><div class="post-meta"><span>{post.category}</span>{(post.tags || []).map(tag=><button type="button" class="tag" data-tag={tag}>#{tag}</button>)}</div></div>
       </article>)}
     </div>
-    <p id="empty" class="empty" hidden={entries.length>0}>{ko ? '해당하는 글이 없습니다.' : 'No matching posts.'}</p>
+    <p id="empty" class="empty" hidden={entries.length>0}>{ko ? '아직 글이 없습니다.' : 'No posts yet.'}</p>
   </section>
   <script is:inline>
     const search = document.getElementById('search'), category = document.getElementById('category'), tag = document.getElementById('tag');
-    function filter() { let count=0; document.querySelectorAll('[data-post]').forEach(el=>{ const ok = (!search.value || el.dataset.search.includes(search.value.trim().toLowerCase())) && (!category.value || el.dataset.category===category.value) && (!tag.value || JSON.parse(el.dataset.tags).includes(tag.value)); el.hidden=!ok; if(ok) count++; }); document.getElementById('empty').hidden = count!==0; }
-    [search,category,tag].forEach(el=>el.addEventListener('input',filter));
-    document.querySelectorAll('button[data-tag]').forEach(btn=>btn.addEventListener('click',()=>{tag.value=btn.dataset.tag; filter();}));
+    if (search && category && tag) {
+      function filter() { let count=0; document.querySelectorAll('[data-post]').forEach(el=>{ const ok = (!search.value || el.dataset.search.includes(search.value.trim().toLowerCase())) && (!category.value || el.dataset.category===category.value) && (!tag.value || JSON.parse(el.dataset.tags).includes(tag.value)); el.hidden=!ok; if(ok) count++; }); const empty=document.getElementById('empty'); empty.hidden=count!==0; empty.textContent=document.documentElement.lang==='ko'?'검색 결과 없음':'No matching posts'; }
+      [search,category,tag].forEach(el=>el.addEventListener('input',filter));
+      document.querySelectorAll('button[data-tag]').forEach(btn=>btn.addEventListener('click',()=>{tag.value=btn.dataset.tag; filter();}));
+    }
   </script>
 </Base>
